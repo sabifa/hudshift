@@ -10,6 +10,10 @@ The access to the car's display builds on NBT-AAD, PolyForm Noncommercial Licens
 
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
-## TeX Gyre Heros Condensed
+## Fonts
 
-By GUST e-foundry, GUST Font License. The digits on the display and the lettering in the pictures of the README are drawn from its outlines.
+The pictures contain outlines of these fonts:
+
+- TeX Gyre Heros Condensed by GUST e-foundry, GUST Font License: the digits and letters on the display
+- Zen Dots, Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots), SIL Open Font License 1.1: the name hudshift
+- Titillium Web, Copyright 2009-2011 Accademia di Belle Arti di Urbino and students of MA course of Visual design, SIL Open Font License 1.1: the labels
