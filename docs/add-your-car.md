@@ -1,13 +1,13 @@
 # Add your car
 
 > [!NOTE]
-> The code is not here yet, so there is no file to edit. This page shows how it will work. Got your numbers ready? [Open an issue](https://github.com/sabifa/hudshift/issues), and they go in with the first release.
+> The code isn't published yet, so there is no file to edit. If you already have the numbers for your engine, [open an issue](https://github.com/sabifa/hudshift/issues) and they can go into the first release.
 
-An entry stands for **an engine and its gearbox**, not for a model. It is a few lines in one file, `cars.hpp`. You need the numbers, not C++.
+An entry describes an engine and its gearbox, not a model. It is a few lines in `cars.hpp`, and all you need are the numbers.
 
-**Look there first.** If your engine and gearbox are already in the list, your car is supported. Then a pull request that adds its name is all it takes.
+Please check the list first. If your engine and gearbox are already in there, your car should work, and you only have to add its name.
 
-## This is a whole entry
+## A complete entry
 
 ```cpp
 {
@@ -27,37 +27,47 @@ An entry stands for **an engine and its gearbox**, not for a model. It is a few 
 
 | | Field | What it does | Where to find it |
 |:-:|:--|:--|:--|
-| 1 | **Name** | Engine code and gearbox. You choose it in the menu | Vehicle data or your registration |
-| 2 | **Rev limiter** | Nobody can set a shift point closer than 100 rpm to it | Where the engine stops pulling, in rpm |
-| 3 | **Gear ratios** | Times 1000, so 3.200 becomes `3200`. The first one is always `0`. They tell where the engine speed lands after a shift | Data sheet of the gearbox |
-| 4 | **Lights** | Per gear: where the first amber field comes on, and where everything turns red | See below |
-| 5 | **Cold oil** | `{40, 4000}` means: below 40 °C, red comes at 4,000 rpm at the latest. Coldest first. Above the last one there is no limit | Your handbook, or be kind to your engine |
+| 1 | Name | Engine code and gearbox. This is what you choose in the menu | Vehicle data or registration |
+| 2 | Rev limiter | The highest shift point you can set is 100 rpm below it | Where the engine stops pulling, in rpm |
+| 3 | Gear ratios | Written without a decimal point, times 1000: a ratio of 3.2 to 1 becomes `3200`, and 0.64 to 1 becomes `640`. The first number is always `0`. They tell hudshift where the engine speed lands after a shift | Data sheet of the gearbox |
+| 4 | Lights | Two numbers for each gear: when the first amber field comes on, and the shift point where everything turns red | See below |
+| 5 | Cold oil | `{40, 4000}` means that below 40 °C red comes at 4,000 rpm at the latest. Start with the coldest. Above the last one there is no limit | Owner's manual, or your own judgement |
 
-## Finding your shift points
+## Finding the shift points
 
-1. **Start with third gear.** Take the speed where changing up gives you the most push, usually a little past peak power. What counts is where your engine starts to run out of breath, not how strong it is. Then go back by 100 to 200 rpm, because you need a moment to react.
-2. **Go lower in first.** The engine revs much faster there, so the light has to come earlier, or you end up in the limiter. The entry above takes 600 rpm off, which leaves a slow hand and a car with all-wheel drive enough room.
-3. **Go up a little from fourth.** The engine climbs more slowly there. The entry above adds 100.
-4. **First amber** is 1,500 rpm before red. The six fields share that distance, 250 rpm each.
+1. Start with third gear. Look for the engine speed from which the next gear pulls harder than the current one. That is usually a little past peak power. It depends on where the power drops off, not on how much power there is. Subtract 100 to 200 rpm for your reaction time.
+2. First gear needs a lower number, because the engine revs up much faster and would hit the limiter. In the entry above it is 600 rpm less, which also leaves room for slower reactions and all-wheel drive.
+3. From fourth gear on it can be a little higher, because the engine revs up more slowly. The entry above adds 100 rpm.
+4. The first amber field comes on 1,500 rpm before red. The six fields are spread evenly over that range, 250 rpm each.
 
-Everything else follows from these numbers: the scale, the zones and the spacing of the lights.
+## The band below the lights
 
-## Try it before you send it
+The band shows the engine speed like a rev counter. It has no numbers of its own in the entry, everything is calculated from the shift point of third gear. With 6,400 rpm as above:
 
-You do not have to build anything for that:
+| Part of the band | From | To |
+|:--|:--|:--|
+| Blue | 0 | 5,900 rpm, 500 before the shift point |
+| Amber | 5,900 rpm | 6,400 rpm, the shift point |
+| Red | 6,400 rpm | 8,400 rpm, 2,000 above the shift point |
 
-1. Write your numbers into `hudshift.env` on the head unit. [The README](../README.md#for-tinkerers) shows how.
-2. Drive, and change the numbers until the lights come when you want them.
-3. Move them into `cars.hpp`. The tests catch swapped numbers, gaps and a shift point past the limiter.
+It moves in steps of 100 rpm and has a mark every 1,000 rpm. The band stays the same in every gear, only the lights above it change.
 
-`drive-check.py` reads the log of a drive and tells whether the lights came where they should. Send its report along. The log itself is welcome too: it helps most when a light comes at the wrong moment. It holds date and time, engine speed, gear, road speed and temperatures, but no places and no VIN.
+## Testing your numbers
 
-## Send it in
+You don't have to build anything for this:
 
-Open a pull request with your entry and add:
+1. Put your numbers into `hudshift.env` on the head unit, as described in [the README](../README.md#single-gears).
+2. Drive and adjust them until the lights come at the right time.
+3. Copy them into `cars.hpp`. The tests report swapped numbers, gaps and shift points above the limiter.
 
-- engine and gearbox, and the cars you know to have both
-- where the numbers come from: data sheet, power curve or your own runs. Use the numbers of a stock engine, so they fit everybody
-- what `drive-check.py` says, if you have driven it, and the log if you like
+`drive-check.py` reads the log of a drive and checks whether the lights came at the right time. The log itself also helps, especially if a light came too early or too late. It contains date and time, engine speed, gear, road speed and temperatures, but no location and no VIN.
 
-Not sure about a number? Open the pull request anyway and say so. We'll sort it out there.
+## Sending it in
+
+Open a pull request with your entry and include:
+
+- the engine and gearbox, and other cars that have both
+- where the numbers come from, for example a data sheet, a power curve or your own drives. Please use the numbers of a stock engine so they work for everybody
+- the output of `drive-check.py`, if you have driven with it
+
+If you are not sure about a number, just say so in the pull request.
